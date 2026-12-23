@@ -1,0 +1,49 @@
+name: Sync NetMaster
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+concurrency: netmaster-sync
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      candidate: ${{ steps.check.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/check.sh
+          if ! git diff --quiet -- Casks/netmaster.rb; then
+            echo "candidate=$(git hash-object Casks/netmaster.rb)" >> "$GITHUB_OUTPUT"
+          fi
+  validate:
+    needs: check
+    if: needs.check.outputs.candidate != ''
+    uses: ./.github/workflows/test.yml
+    with:
+      candidate: ${{ needs.check.outputs.candidate }}
+  publish:
+    needs: [check, validate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ needs.check.outputs.candidate }}
+        run: |
+          bash scripts/check.sh
+          test "$(git hash-object Casks/netmaster.rb)" = "$CANDIDATE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Casks/netmaster.rb
+          git commit -m "Update NetMaster to the latest verified macOS release"
+          git push origin HEAD:main

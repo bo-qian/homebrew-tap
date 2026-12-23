@@ -1,5 +1,12 @@
 name: Homebrew lifecycle
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      candidate:
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
@@ -11,6 +18,16 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - if: inputs.candidate != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          bash scripts/check.sh
+          test "$(git hash-object Casks/netmaster.rb)" = "$CANDIDATE"
       - name: Install, upgrade and uninstall
         run: |
           set -euxo pipefail
@@ -19,11 +36,11 @@ jobs:
           brew tap bo-qian/tap
           export HOMEBREW_NO_AUTO_UPDATE=1
           cask="$(brew --repository bo-qian/tap)/Casks/netmaster.rb"
-          cp "$cask" "$RUNNER_TEMP/current.rb"
+          cp Casks/netmaster.rb "$cask"
           # Simulate an older receipt using the same verified DMG.
-          ruby -i -pe 'if /version "([^"]+)"/; $v=$1; sub!($v,"0.0.1"); end; gsub!(/#\{version\}/,$v) if $v' "$cask"
+          ruby -i -pe 'if /version "([^"]+)"/; $v=$1; $_.sub!($v,"0.0.1"); end; $_.gsub!(/#\{version\}/,$v) if $v' "$cask"
           brew install --cask "$name"
-          cp "$RUNNER_TEMP/current.rb" "$cask"
+          cp Casks/netmaster.rb "$cask"
           file="$HOME/.netmaster/daemon_config.json"
           "$HOME/.netmaster/netmaster" version
           cp "$file" "$RUNNER_TEMP/original"
