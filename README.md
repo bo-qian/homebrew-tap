@@ -2,13 +2,13 @@
 
 ## NetMaster · 上海大学校园网助手
 
-当前提供 macOS 测试版。支持 Apple 芯片和 Intel，目标系统 macOS 13 及以上。应用采用临时签名，未经 Apple 公证。
+当前提供 macOS 测试版。支持 Apple 芯片和 Intel，目标系统 macOS 13 及以上。Homebrew 校验标签源码包后在本机编译，使用本地签名。需 Python 3.9 及以上和带 Swift 的 Xcode 或 Apple 命令行工具。缺少工具时先运行 `xcode-select --install`。
 
 ```sh
 brew install --cask bo-qian/tap/netmaster
 ```
 
-新开终端运行 `netmaster`，按提示确认可信校园网并设置账号。校园网门户使用 HTTP，请仅在可信线路上操作。
+新开终端运行 `netmaster`，在主页按 [4] 配置账号，按 [5] → [6] 确认可信校园网。校园网门户使用 HTTP，请仅在可信线路上操作。
 
 ```sh
 brew update

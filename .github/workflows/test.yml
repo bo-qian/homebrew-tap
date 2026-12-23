@@ -37,12 +37,13 @@ jobs:
           export HOMEBREW_NO_AUTO_UPDATE=1
           cask="$(brew --repository bo-qian/tap)/Casks/netmaster.rb"
           cp Casks/netmaster.rb "$cask"
-          # Simulate an older receipt using the same verified DMG.
+          # Simulate an older receipt using the same verified source archive.
           ruby -i -pe 'if /version "([^"]+)"/; $v=$1; $_.sub!($v,"0.0.1"); end; $_.gsub!(/#\{version\}/,$v) if $v' "$cask"
           brew install --cask "$name"
           cp Casks/netmaster.rb "$cask"
           file="$HOME/.netmaster/daemon_config.json"
-          "$HOME/.netmaster/netmaster" version
+          test "$("$HOME/.netmaster/netmaster" version)" = "$(awk -F'"' '/^  version /{print $2}' Casks/netmaster.rb)"
+          codesign --verify --strict --deep "$HOME/Applications/NetMaster.app"
           cp "$file" "$RUNNER_TEMP/original"
           plist="$HOME/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist"
           mkdir -p "$(dirname "$plist")"

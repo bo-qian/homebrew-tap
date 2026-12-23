@@ -1,4 +1,6 @@
 """Update only the version and SHA-256 fields from published NetMaster assets."""
+import hashlib
+import subprocess
 import json
 import re
 import sys
@@ -38,10 +40,18 @@ for arch, cpu in (("arm64", "arm"), ("x86_64", "intel")):
     if (asset["browser_download_url"] != url or asset["state"] != "uploaded"
             or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)):
         sys.exit("Invalid asset " + name)
-    text, count = re.subn(f'{cpu}: "[a-f0-9]{{64}}"', f'{cpu}: "{digest[7:]}"', text)
+
+# Keep the independent release checks above. Both architectures now compile
+# the same pinned source tree with their local Apple toolchain.
+if current != latest:
+    url = f"https://codeload.github.com/bo-qian/NetMaster/tar.gz/refs/tags/macos-v{latest}"
+    archive = subprocess.check_output([
+        "curl", "--proto", "=https", "--fail", "--silent", "--show-error",
+        "--max-time", "120", "--retry", "2", "--max-filesize", "52428800", url,
+    ])
+    digest = hashlib.sha256(archive).hexdigest()
+    text, count = re.subn(r'^  sha256 "[0-9a-f]{64}"$', f'  sha256 "{digest}"', text, flags=re.M)
     if count != 1:
-        sys.exit("Invalid cask layout")
-if current == latest and text != path.read_text():
-    sys.exit("Digest changed for an existing version. Review manually.")
-path.write_text(text)
+        sys.exit("Invalid source cask layout")
+    path.write_text(text)
 print(latest)
