@@ -16,11 +16,24 @@ jobs:
           set -euxo pipefail
           brew --version
           name=bo-qian/tap/netmaster
+          brew tap bo-qian/tap
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          cask="$(brew --repository bo-qian/tap)/Casks/netmaster.rb"
+          cp "$cask" "$RUNNER_TEMP/current.rb"
+          # Simulate an older receipt using the same verified DMG.
+          ruby -i -pe 'if /version "([^"]+)"/; $v=$1; sub!($v,"0.0.1"); end; gsub!(/#\{version\}/,$v) if $v' "$cask"
           brew install --cask "$name"
+          cp "$RUNNER_TEMP/current.rb" "$cask"
           file="$HOME/.netmaster/daemon_config.json"
           "$HOME/.netmaster/netmaster" version
           cp "$file" "$RUNNER_TEMP/original"
+          plist="$HOME/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist"
+          mkdir -p "$(dirname "$plist")"
+          touch "$plist"
+          brew upgrade --cask "$name"
+          test -s "$plist"
           brew reinstall --cask "$name"
+          test -s "$plist"
           cmp "$file" "$RUNNER_TEMP/original"
           brew upgrade --cask "$name"
           brew uninstall --cask "$name"

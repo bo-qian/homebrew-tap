@@ -9,10 +9,22 @@ cask "netmaster" do
   desc "Shanghai University campus network assistant"
   homepage "https://github.com/bo-qian/NetMaster"
 
+  preflight_steps do
+    if_path_exists "startup.plist", base: :temp do
+      copy "startup.plist", "~/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist", source_base: :temp
+    end
+  end
+
   installer script: {
     executable: "NetMaster.app/Contents/Resources/setup/install.sh",
     sudo: false,
   }
+  uninstall_preflight_steps do
+    if_path_exists "~/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist" do
+      copy "~/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist", "startup.plist", target_base: :temp
+    end
+  end
+
   uninstall script: {
     executable: "NetMaster.app/Contents/Resources/setup/uninstall.sh",
     args: ["--keep-data"],
