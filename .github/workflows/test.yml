@@ -46,7 +46,7 @@ jobs:
           cp "$file" "$RUNNER_TEMP/original"
           plist="$HOME/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist"
           mkdir -p "$(dirname "$plist")"
-          touch "$plist"
+          cp "$HOME/.netmaster/netmaster.plist" "$plist"
           brew upgrade --cask "$name"
           test -s "$plist"
           brew reinstall --cask "$name"

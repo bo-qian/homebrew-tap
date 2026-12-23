@@ -11,7 +11,7 @@ cask "netmaster" do
 
   preflight_steps do
     if_path_exists "startup.plist", base: :temp do
-      copy "startup.plist", "~/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist", source_base: :temp
+      copy "startup.plist", "#{Dir.home}/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist", source_base: :temp
     end
   end
 
@@ -20,8 +20,8 @@ cask "netmaster" do
     sudo: false,
   }
   uninstall_preflight_steps do
-    if_path_exists "~/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist" do
-      copy "~/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist", "startup.plist", target_base: :temp
+    if_path_exists "#{Dir.home}/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist" do
+      copy "#{Dir.home}/Library/LaunchAgents/io.github.bo-qian.NetMaster.plist", "startup.plist", target_base: :temp
     end
   end
 
