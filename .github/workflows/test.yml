@@ -1,0 +1,28 @@
+name: Homebrew lifecycle
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Install, upgrade and uninstall
+        run: |
+          set -euxo pipefail
+          brew --version
+          name=bo-qian/tap/netmaster
+          brew install --cask "$name"
+          file="$HOME/.netmaster/daemon_config.json"
+          "$HOME/.netmaster/netmaster" version
+          cp "$file" "$RUNNER_TEMP/original"
+          brew reinstall --cask "$name"
+          cmp "$file" "$RUNNER_TEMP/original"
+          brew upgrade --cask "$name"
+          brew uninstall --cask "$name"
+          test ! -e "$HOME/Applications/NetMaster.app"
+          cmp "$file" "$RUNNER_TEMP/original"
