@@ -1,6 +1,6 @@
 cask "netmaster" do
-  version "1.0.0-beta.2"
-  sha256 "e82dcdf2ebec6eb899d3e4a756e1c3d66e054b8dacd4b312649f8f762c53c923"
+  version "1.0.0-beta.3"
+  sha256 "24372762e7bfee44349dfb2d27bd0a83db8dd0c8b85c79273e881ada8f4d1f6a"
 
   url "https://codeload.github.com/bo-qian/NetMaster/tar.gz/refs/tags/macos-v#{version}"
   name "NetMaster"
